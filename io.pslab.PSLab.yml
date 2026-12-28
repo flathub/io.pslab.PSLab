@@ -10,6 +10,8 @@ finish-args:
   - --socket=fallback-x11
   - --socket=wayland
   - --device=dri
+  - --device=input
+  - --device-if=all:!has-input-device
 rename-desktop-file: pslab.desktop
 rename-icon: pslab  
 modules:
@@ -23,13 +25,15 @@ modules:
         aarch64:
           env:
             BUNDLE_PATH: build/linux/arm64/release/bundle
-      append-path: /usr/lib/sdk/llvm20/bin:/var/lib/flutter/bin
+      append-path: /usr/lib/sdk/llvm20/bin:/var/lib/flutter/bin:/var/lib/rustup/bin
       prepend-ld-library-path: /usr/lib/sdk/llvm20/lib
       env:
         PUB_CACHE: /run/build/PSLab/.pub-cache
+        CARGO_HOME: /run/build/PSLab/cargo
+        RUSTUP_HOME: /var/lib/rustup
     build-commands:
       - setup-flutter.sh
-      - flutter build linux --release --no-pub
+      - flutter build linux --release --no-pub -v
       - cp -r $BUNDLE_PATH /app/io.pslab.PSLab
       - mkdir -p /app/bin && ln -s /app/io.pslab.PSLab/pslab /app/bin/pslab
       - install -D linux/io.pslab.PSLab.metainfo.xml /app/share/metainfo/io.pslab.PSLab.metainfo.xml
@@ -38,7 +42,9 @@ modules:
     sources:
       - type: git
         url: https://github.com/fossasia/pslab-app.git
-        commit: 986260c504899fc8068422e06626c809592d0da4
+        commit: a9ab84c868388b56d8e1e2a9d98441326212aada
+      - generated/sources/cargo.json
       - generated/sources/pubspec.json
     modules:
-      - generated/modules/flutter-sdk-3.44.1.json
+      - generated/modules/rustup-1.94.0.json
+      - generated/modules/flutter-sdk-3.50.4.json
